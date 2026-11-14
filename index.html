@@ -2125,49 +2125,54 @@ async function loadTracks(){
     }
 
 
-    tracks =
-        filenames.map(
-            (filename,index)=>({
+    /* Ordre personnalisé des morceaux dans NODE 004.
+       Les noms réels des fichiers MP3 restent inchangés. */
+    const desiredOrder = [
+        "reverie", "omen", "chaos", "all of", "boomerang",
+        "dishual", "skin", "yohol", "blood", "hauul",
+        "desert", "follow", "tuut", "ghost", "taste",
+        "yrinmeya", "there are", "dragonflies", "passage",
+        "we are tribe", "background"
+    ];
 
-                title:
-                    displayTitle(filename),
-
-                filename:
-                    filename,
-
-                file:
-                    "audio/" +
-                    encodeURIComponent(filename),
-
-                fallback:
-                    encodeURIComponent(filename),
-
-                glyph: embeddedGlyphs[index % embeddedGlyphs.length]
-
-            })
-        );
-
-
-    const omenIndex =
-        tracks.findIndex(
-            track =>
-                track.title.includes(
-                    "OMEN NOMENSEYA TOLL"
-                )
-        );
-
-
-    if(omenIndex > 0){
-
-        const omen =
-            tracks.splice(
-                omenIndex,
-                1
-            )[0];
-
-        tracks.unshift(omen);
-
+    function normalizeName(name){
+        return name.toLowerCase()
+            .replace(/\.mp3$/i, "")
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/[_-]+/g, " ")
+            .replace(/[^a-z0-9 ]/g, "")
+            .replace(/\s+/g, " ").trim();
     }
+
+    const remaining = [...filenames];
+    const ordered = [];
+    for(const query of desiredOrder){
+        const normalizedQuery = normalizeName(query);
+        // Priorité au début du nom, puis recherche à l'intérieur du titre.
+        let index = remaining.findIndex(name =>
+            normalizeName(name).startsWith(normalizedQuery)
+        );
+        if(index < 0){
+            index = remaining.findIndex(name =>
+                normalizeName(name).includes(normalizedQuery)
+            );
+        }
+        if(index >= 0){
+            ordered.push(remaining.splice(index, 1)[0]);
+        } else {
+            console.warn("Titre introuvable dans les MP3 GitHub :", query);
+        }
+    }
+    // Les éventuels morceaux non mentionnés restent accessibles à la fin.
+    filenames = [...ordered, ...remaining];
+
+    tracks = filenames.map((filename,index)=>({
+        title: displayTitle(filename),
+        filename: filename,
+        file: "audio/" + encodeURIComponent(filename),
+        fallback: encodeURIComponent(filename),
+        glyph: embeddedGlyphs[index % embeddedGlyphs.length]
+    }));
 
 
     errorMessage.textContent =
