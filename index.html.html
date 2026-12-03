@@ -1487,6 +1487,36 @@ body{overflow:hidden}
 .center-sigil::before{animation:none;opacity:.45;}
 
 </style>
+<style>.node-bridge{width:100%;overflow:visible;filter:drop-shadow(0 0 7px #b78a54)}
+.bridge-flow{stroke-dasharray:5 15;animation:bridgeFlow 2s linear infinite}@keyframes bridgeFlow{to{stroke-dashoffset:-40}}
+#visualNode{color:#8ed5d4;--cold:#74bfc4}
+#visualNode .radial-ring,#visualNode .radial-center,#visualNode::before{border-color:#55979d88;box-shadow:0 0 15px #48aab322}
+#visualNode .radial-center{width:54%;height:54%;background:radial-gradient(#10292d,#03090b 75%);overflow:hidden;padding:8% 3%}
+#visualNode .radial-arc{border-top-color:#8ad6da;border-right-color:#39757a44;filter:drop-shadow(0 0 5px #53bac4)}
+#visualNode .radial-ticks{background:repeating-conic-gradient(#79c4c888 0deg .45deg,transparent .45deg 5.2deg)}
+#visualNode .radial-rings::before,#visualNode .radial-rings::after{border-color:#589ca34d;box-shadow:none}
+#visualNode .radial-network line{stroke:#65b5bb66}#visualNode .radial-network circle{stroke:#79c4c8;fill:#08191c}
+#visualNode .radial-track{border:0;background:none;color:#91c9cb;text-shadow:0 0 7px #55aab755;width:70px;min-height:40px;font:10px monospace;letter-spacing:.08em}
+#visualNode .radial-track.active,#visualNode .radial-track:hover{color:#e0ffff;text-shadow:0 0 12px #63dce5}
+.video-dot{display:block;width:12px;height:12px;border:1px solid #8ad6da;border-radius:50%;margin:0 auto 5px;box-shadow:0 0 9px #67b6bc77}
+.active .video-dot{background:#a5e5e8}
+#visualNode video{width:100%;max-height:58%;aspect-ratio:16/9;background:#000;object-fit:contain;z-index:2}
+#visualNode .player-title,#visualNode .player-info{color:#a1d1d1;text-shadow:none}
+#visualNode .player-title{margin:5px 0}#visualNode .error{color:#b5d6d6;position:static;transform:none;font-size:8px;overflow-wrap:anywhere}
+
+/* Only the new layout and video node are styled here. */
+#archive .player{width:100%;height:100%;overflow:visible}
+.dual-stage{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:0;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center; width:max-content}
+.dual-stage #radialPlayer{flex:none}
+.dual-stage #visualNode{flex:none;width:var(--video-size,396px);height:var(--video-size,396px);min-width:0;min-height:0;transform:translateY(calc(var(--audio-size,660px) * -.19));}
+.dual-stage .node-bridge{flex:none;width:clamp(42px,5vw,85px);height:calc(var(--audio-size,660px) * .19);overflow:visible;transform:translateY(calc(var(--audio-size,660px) * -.095));}
+#visualNode .radial-track{min-height:28px;width:48px;padding:0;font-size:10px}
+#visualNode .radial-center{z-index:19}
+#visualNode .player-title{font-size:10px;letter-spacing:.08em;text-align:center}
+#visualNode .player-info{font-size:7px;letter-spacing:.1em}
+#visualNode .radial-ring{border-color:#55979d88;box-shadow:0 0 15px #48aab322}
+@media(max-width:720px){#archive{overflow-y:auto;align-items:flex-start}#archive .player{height:auto;min-height:100dvh;display:block;padding:18px 0 36px}.dual-stage{position:relative;left:auto;top:auto;transform:none;flex-direction:column;width:100%;gap:0}.dual-stage #visualNode{transform:none}.dual-stage .node-bridge{width:45px;height:55px;transform:rotate(90deg)}#visualNode .radial-track{font-size:8px;width:35px}.dual-stage #radialPlayer{margin:0 auto}}
+</style>
 </head>
 
 <body>
@@ -1588,6 +1618,7 @@ body{overflow:hidden}
     <!-- ================= PLAYER ================= -->
 
     <div class="player">
+<div class="dual-stage">
 
         <div
             class="radial-player"
@@ -1735,6 +1766,8 @@ body{overflow:hidden}
 
         </div>
 
+<svg class="node-bridge" viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dualGradient"><stop stop-color="#d6a35e"/><stop offset="1" stop-color="#79c4c8"/></linearGradient></defs><g fill="none" stroke="url(#dualGradient)"><path d="M0 110 C45 110 75 10 120 10" opacity=".55"/><path d="M0 110 Q85 110 120 10" opacity=".5"/><path d="M0 110 C65 110 55 10 120 10"/><path class="bridge-flow" d="M0 110 C65 110 55 10 120 10" stroke-width="3"/></g><circle cx="60" cy="60" r="5" fill="#b9c9ae"/></svg><div class="radial-player" id="visualNode"><div class="radial-rings" aria-hidden="true"><div class="radial-ring r1"></div><div class="radial-ring r2"></div><div class="radial-ring r3"></div><div class="radial-ring r4"></div><div class="radial-ring r5"></div><div class="radial-ticks"></div><div class="radial-arc" style="--rot:35deg"></div></div><svg class="radial-network" id="videoNetwork" viewBox="0 0 1000 1000" aria-hidden="true"></svg><div class="radial-tracks" id="videoTracks"></div><div class="radial-center"><div class="player-title" id="videoTitle">VISUAL NODE // SELECT SIGNAL</div><video id="transmissionVideo" controls playsinline preload="none"></video><div class="error" id="videoError" role="status"></div></div><div class="player-info">iENCH // VISUAL NODE // 11 SIGNALS</div></div>
+</div>
     </div>
 
 </section>
@@ -1925,6 +1958,7 @@ backgroundAudio.volume = 0.32;
 let backgroundUnlocked = false;
 
 function startBackgroundAudio(){
+    if(document.getElementById("transmissionVideo") && !document.getElementById("transmissionVideo").paused) return;
 
     /* Ne jamais superposer le fond à un titre */
     if(!audio.paused){
@@ -3271,6 +3305,17 @@ window.addEventListener("resize",()=>{
 
 </script>
 
+<script>
+(()=>{const v=document.getElementById('transmissionVideo'), list=document.getElementById('videoTracks'), net=document.getElementById('videoNetwork'), title=document.getElementById('videoTitle'), err=document.getElementById('videoError'), a=document.getElementById('audio'), bg=document.getElementById('backgroundAudio');
+// Modifier les chemins ci-dessous si les noms des fichiers diffèrent.
+const videos=[...Array.from({length:10},(_,i)=>({title:'TRANSMISSION '+String(i+1).padStart(3,'0'),file:'videos/transmission-'+String(i+1).padStart(3,'0')+'.mp4'})),{title:'CLIP',file:'videos/clip.mp4'}];
+let selected=-1;const ns='http://www.w3.org/2000/svg';
+videos.forEach((item,i)=>{const angle=i*2*Math.PI/videos.length-Math.PI/2,x=Math.cos(angle),y=Math.sin(angle);const line=document.createElementNS(ns,'line');for(const [k,val] of Object.entries({x1:500+x*280,y1:500+y*280,x2:500+x*390,y2:500+y*390}))line.setAttribute(k,val);net.append(line);const b=document.createElement('button');b.type='button';b.className='radial-track';b.style.left=(50+x*43)+'%';b.style.top=(50+y*43)+'%';b.innerHTML='<span class="video-dot"></span>'+ (i===10?'CLIP':'TX '+String(i+1).padStart(3,'0'));b.title=item.title;b.setAttribute('aria-label',item.title);b.addEventListener('click',()=>{selected=i;[...list.children].forEach((el,j)=>{el.classList.toggle('active',j===i);el.setAttribute('aria-pressed',String(j===i))});title.textContent=item.title;err.textContent='';v.src=item.file;v.play().catch(()=>{err.textContent='SIGNAL UNAVAILABLE // '+item.file})});list.append(b)});
+v.addEventListener('play',()=>{a.pause();bg.pause();document.getElementById('playButton').textContent='▶';document.getElementById('radialPlayer').classList.remove('is-playing')});a.addEventListener('play',()=>v.pause());bg.addEventListener('play',()=>{if(!v.paused)bg.pause()});v.addEventListener('error',()=>{if(selected>=0)err.textContent='SIGNAL UNAVAILABLE // '+videos[selected].file});
+})();</script>
+<script>
+(()=>{const stage=document.querySelector('.dual-stage'), main=document.getElementById('radialPlayer'), bridge=stage.querySelector('.node-bridge');function layout(){const size=main.offsetWidth;stage.style.setProperty('--audio-size',size+'px');stage.style.setProperty('--video-size',size*.6+'px');const fit=innerWidth<=720?1:Math.min(1,(innerWidth-24)/(size*1.6+bridge.offsetWidth+20),(innerHeight-24)/(size*1.04));stage.style.setProperty('--fit',fit)}window.addEventListener('resize',layout);layout();})();
+</script>
 </body>
 </html>
 <style>
