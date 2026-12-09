@@ -2108,38 +2108,14 @@ async function loadTracks(){
         "SCANNING AUDIO ARCHIVE...";
 
 
-    let filenames =
-        await getRepositoryAudioFiles();
-
-
-    /*
-       IMPORTANT :
-       Les traits, petits cercles, titres et glyphes sont construits
-       à partir de cette liste. Si l'API GitHub est temporairement
-       indisponible ou limitée, on utilise cette liste de secours
-       afin que le lecteur radial reste toujours affiché.
-    */
-    if(!filenames.length){
-
-        filenames = [
-            "OMEN NOMENSEYA TOLL.mp3",
-            "CHAOS IN THE REVERIE.mp3",
-            "YOHOL.mp3",
-            "DISHUAL.mp3",
-            "ALL OF YOU.mp3",
-            "BLOOD FLOWER.mp3",
-            "BOOMERANG.mp3",
-            "DESERT JOYFULL SPLEEN.mp3",
-            "TOUT TOUT.mp3",
-            "WE ARE TRIBE WE ARE LEGION.mp3",
-            "YRINMEYA.mp3",
-            "BACKGROUND.mp3"
-        ];
-
-        errorMessage.textContent = "";
-
-    }
-
+    const filenames = [
+    "OMEN NOMENSEYA TOLL_iENCH.mp3",
+    "CHAOS IN THE REVERIE_iENCH.mp3",
+    "DESERT JOYFULL SPLEEN_iENCH.mp3",
+    "DISHUAL_iENCH.mp3",
+    "REVERIE IN THE CHAOS_iENCH.mp3",
+    "YRINMEYA_iENCH.mp3"
+];
 
     tracks =
         filenames.map(
@@ -2162,28 +2138,6 @@ async function loadTracks(){
 
             })
         );
-
-
-    const omenIndex =
-        tracks.findIndex(
-            track =>
-                track.title.includes(
-                    "OMEN NOMENSEYA TOLL"
-                )
-        );
-
-
-    if(omenIndex > 0){
-
-        const omen =
-            tracks.splice(
-                omenIndex,
-                1
-            )[0];
-
-        tracks.unshift(omen);
-
-    }
 
 
     errorMessage.textContent =
